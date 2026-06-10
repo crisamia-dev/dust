@@ -105,11 +105,13 @@ jobs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
       - id: set-matrix
+        env:
+          REGIONS: ${{ inputs.regions }}
         run: |
-          if [ "${{ inputs.regions }}" = "all" ]; then
+          if [ "$REGIONS" = "all" ]; then
             echo "matrix=[\"us-central1\",\"europe-west1\"]" >> $GITHUB_OUTPUT
           else
-            echo "matrix=[\"${{ inputs.regions }}\"]" >> $GITHUB_OUTPUT
+            echo "matrix=[\"$REGIONS\"]" >> $GITHUB_OUTPUT
           fi
 
   build:
