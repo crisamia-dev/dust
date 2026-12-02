@@ -1,4 +1,5 @@
 import express from "express";
+import helmet from "helmet";
 import { createRoutes } from "./routes.js";
 import { SecretManager } from "./secrets.js";
 import { createSlackVerificationMiddleware } from "./slack-verification.js";
@@ -15,6 +16,7 @@ export async function createApp(): Promise<express.Application> {
 
   // Create Express app.
   const app = express();
+  app.use(helmet());
   // No body parsing middleware needed - Slack verification handles it.
 
   // Setup routes with Slack verification middleware.

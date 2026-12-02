@@ -1,6 +1,7 @@
 import bodyParser from "body-parser";
 import type { NextFunction, Request, Response } from "express";
 import express from "express";
+import helmet from "helmet";
 import morgan from "morgan";
 
 import { adminAPIHandler } from "@connectors/api/admin";
@@ -46,6 +47,8 @@ import { webhookFirecrawlAPIHandler } from "./api/webhooks/webhook_firecrawl";
 export function startServer(port: number) {
   setupGlobalErrorHandler(logger);
   const app = express();
+
+  app.use(helmet());
 
   // Initialize logger.
   app.use(morgan("tiny"));
