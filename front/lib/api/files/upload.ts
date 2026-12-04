@@ -614,6 +614,30 @@ export async function processAndStoreFile(
   return new Ok(file);
 }
 
+function buildValidatedUrl(baseUrl: string): string {
+  try {
+    // Minimal path validation (before new URL(), which resolves dot-segments).
+    if (baseUrl.includes("/../") || /\/%2e%2e\//i.test(baseUrl)) {
+      throw new Error("Invalid path");
+    }
+
+    const url = new URL(baseUrl);
+
+    const allowedDomains = ["ALLOWED_DOMAIN_PLACEHOLDER.example.com"]; // add your allowed domains here
+    if (!allowedDomains.includes(url.hostname)) {
+      throw new Error("Invalid host");
+    }
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      throw new Error("Invalid protocol");
+    }
+
+    return url.href;
+  } catch {
+    throw new Error("Invalid URL");
+  }
+}
+
 export async function processAndStoreFromUrl(
   auth: Authenticator,
   {
@@ -640,7 +664,7 @@ export async function processAndStoreFromUrl(
   }
 
   try {
-    const response = await fetch(url);
+    const response = await fetch(buildValidatedUrl(url));
     if (!response.ok) {
       return new Err({
         name: "dust_error",
