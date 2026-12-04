@@ -473,7 +473,9 @@ export class Authenticator {
     secret: string;
     workspaceId: string;
   }) {
-    if (secret !== config.getDustRegistrySecret()) {
+    const actual = crypto.createHash('sha256').update(secret).digest();
+    const expected = crypto.createHash('sha256').update(config.getDustRegistrySecret()).digest();
+    if (!crypto.timingSafeEqual(actual, expected)) {
       throw new Error("Invalid secret for registry lookup");
     }
 
