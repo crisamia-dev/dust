@@ -56,7 +56,9 @@ async function handler(
   }
   const secret = parse[1];
 
-  if (secret !== config.getDustRegistrySecret()) {
+  const actual = crypto.createHash('sha256').update(secret).digest();
+  const expected = crypto.createHash('sha256').update(config.getDustRegistrySecret()).digest();
+  if (!crypto.timingSafeEqual(actual, expected)) {
     res.status(401).end();
     return;
   }

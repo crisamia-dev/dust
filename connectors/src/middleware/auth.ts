@@ -1,4 +1,5 @@
-import crypto from "crypto";
+import crypto from "node:crypto";
+
 import type { NextFunction, Request, Response } from "express";
 
 import logger from "@connectors/logger/logger";
@@ -83,7 +84,9 @@ const _authMiddlewareAPI = (
       status_code: 401,
     });
   }
-  if (secret !== DUST_CONNECTORS_SECRET) {
+  const actual = crypto.createHash('sha256').update(secret).digest();
+  const expected = crypto.createHash('sha256').update(DUST_CONNECTORS_SECRET).digest();
+  if (!crypto.timingSafeEqual(actual, expected)) {
     return apiError(req, res, {
       api_error: {
         type: "authorization_error",
