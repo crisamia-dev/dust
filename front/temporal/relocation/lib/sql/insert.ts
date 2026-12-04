@@ -28,6 +28,12 @@ export function generateParameterizedInsertStatements(
 
   const chunkSize = options?.chunkSize ?? DEFAULT_CHUNK_SIZE;
   const columns = Object.keys(rows[0]);
+  if (
+    !/^[a-zA-Z0-9_]+$/.test(tableName) ||
+    columns.some((col) => !/^[a-zA-Z0-9_]+$/.test(col))
+  ) {
+    throw new Error("Invalid input");
+  }
   const quotedColumns = columns.map((col) => `"${col}"`);
 
   const out: { sql: string; params: any[] }[] = [];
