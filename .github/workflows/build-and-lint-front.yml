@@ -32,7 +32,7 @@ jobs:
         working-directory: front
         run: npm ci
       - name: Install Redis
-        uses: chenjuneking/redis-setup-action@v1
+        uses: chenjuneking/redis-setup-action@36d2a503dcaa6984bb9331708770438c4d323f88 # v1
         with:
           version: "7.2.5"
           hostPort: 5434
@@ -55,7 +55,7 @@ jobs:
         run: npx tsx admin/db.ts && npm run test:ci
       - name: Build Tests Report
         if: always()
-        uses: mikepenz/action-junit-report@v5
+        uses: mikepenz/action-junit-report@3585e9575db828022551b4231f165eb59a0e74e3 # v5.6.2
         with:
           report_paths: "**/front/junit*.xml"
           detailed_summary: true
