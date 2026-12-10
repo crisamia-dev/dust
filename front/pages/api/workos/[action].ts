@@ -302,6 +302,21 @@ async function handleCallback(req: NextApiRequest, res: NextApiResponse) {
   }
 }
 
+function isSafeRedirectUrl(url: unknown, origin: string): boolean {
+  if (!url) {
+    return false;
+  }
+  try {
+    const parsed = new URL(String(url).replace(/[\t\n\r]/g, ""), origin);
+    return (
+      parsed.origin === origin &&
+      (parsed.protocol === "http:" || parsed.protocol === "https:")
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function handleLogout(req: NextApiRequest, res: NextApiResponse) {
   const returnTo = req.query.returnTo || config.getClientFacingUrl();
 
@@ -328,6 +343,13 @@ async function handleLogout(req: NextApiRequest, res: NextApiResponse) {
     res.setHeader("Set-Cookie", [
       "workos_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax",
     ]);
+  }
+
+  const clientFacingUrl = config.getClientFacingUrl();
+  const allowedOrigin = new URL(clientFacingUrl).origin;
+  if (!isSafeRedirectUrl(returnTo, allowedOrigin)) {
+    res.redirect(clientFacingUrl);
+    return;
   }
 
   res.redirect(returnTo as string);
