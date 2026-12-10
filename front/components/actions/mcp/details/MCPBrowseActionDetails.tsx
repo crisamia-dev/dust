@@ -4,6 +4,25 @@ import { ActionDetailsWrapper } from "@app/components/actions/ActionDetailsWrapp
 import type { ToolExecutionDetailsProps } from "@app/components/actions/mcp/details/types";
 import { isBrowseResultResourceType } from "@app/lib/actions/mcp_internal_actions/output_schemas";
 
+const ALLOWED_HOSTS: string[] = []; // ACTION REQUIRED: Add your allowed hosts before merging
+
+function isSafeExternalUrl(url: string, allowedHosts: string[]): boolean {
+  if (!url) {
+    return false;
+  }
+  try {
+    const parsed = new URL(String(url).replace(/[\t\n\r]/g, ""));
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return false;
+    }
+    return allowedHosts.some(
+      (h) => parsed.hostname === h || parsed.hostname.endsWith("." + h)
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
 export function MCPBrowseActionDetails({
   toolOutput,
   toolParams,
@@ -44,7 +63,11 @@ export function MCPBrowseActionDetails({
                       <>
                         <Button
                           icon={GlobeAltIcon}
-                          onClick={() => window.open(r.uri, "_blank")}
+                          onClick={() => {
+                            if (isSafeExternalUrl(r.uri, ALLOWED_HOSTS)) {
+                              window.open(r.uri, "_blank", "noopener,noreferrer");
+                            }
+                          }}
                           label={r.title ?? r.requestedUrl}
                           variant="outline"
                         />

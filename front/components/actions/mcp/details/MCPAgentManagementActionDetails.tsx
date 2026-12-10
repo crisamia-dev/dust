@@ -14,6 +14,25 @@ import { ActionDetailsWrapper } from "@app/components/actions/ActionDetailsWrapp
 import type { ToolExecutionDetailsProps } from "@app/components/actions/mcp/details/types";
 import { isAgentCreationResultResourceType } from "@app/lib/actions/mcp_internal_actions/output_schemas";
 
+function isSafeRedirectUrl(url: string | null | undefined): boolean {
+  if (!url) {
+    return false;
+  }
+  try {
+    const parsed = new URL(
+      String(url).replace(/[\t\n\r]/g, ""),
+      window.location.origin
+    );
+    return (
+      parsed.origin === window.location.origin &&
+      (parsed.protocol === "http:" || parsed.protocol === "https:")
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
+
 export function MCPAgentManagementActionDetails({
   toolOutput,
   toolParams,
@@ -130,7 +149,11 @@ export function MCPAgentManagementActionDetails({
             icon={ExternalLinkIcon}
             label="View Agent"
             variant="outline"
-            onClick={() => window.open(mainAgent.url, "_blank")}
+            onClick={() => {
+              if (isSafeRedirectUrl(mainAgent.url)) {
+                window.open(mainAgent.url, "_blank");
+              }
+            }}
             size="xs"
           />
         </div>
@@ -186,7 +209,11 @@ export function MCPAgentManagementActionDetails({
                 icon={ExternalLinkIcon}
                 label="View Sub-Agent"
                 variant="outline"
-                onClick={() => window.open(subAgent.url, "_blank")}
+                onClick={() => {
+                  if (isSafeRedirectUrl(subAgent.url)) {
+                    window.open(subAgent.url, "_blank");
+                  }
+                }}
                 size="xs"
               />
             </div>

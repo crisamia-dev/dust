@@ -11,6 +11,25 @@ import type { ToolExecutionDetailsProps } from "@app/components/actions/mcp/deta
 import { isWarehousesBrowseType } from "@app/lib/actions/mcp_internal_actions/output_schemas";
 import { getDocumentIcon } from "@app/lib/content_nodes";
 
+const ALLOWED_HOSTS: string[] = []; // ACTION REQUIRED: Add your allowed hosts before merging
+
+function isSafeExternalUrl(url: string, allowedHosts: string[]): boolean {
+  if (!url) {
+    return false;
+  }
+  try {
+    const parsed = new URL(String(url).replace(/[\t\n\r]/g, ""));
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return false;
+    }
+    return allowedHosts.some(
+      (h) => parsed.hostname === h || parsed.hostname.endsWith("." + h)
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
 export function MCPDataWarehousesBrowseDetails({
   toolOutput,
   viewType,
@@ -55,7 +74,8 @@ export function MCPDataWarehousesBrowseDetails({
                 <Citation
                   key={index}
                   onClick={
-                    node.sourceUrl
+                    node.sourceUrl &&
+                    isSafeExternalUrl(node.sourceUrl, ALLOWED_HOSTS)
                       ? () => window.open(node.sourceUrl ?? "", "_blank")
                       : undefined
                   }
