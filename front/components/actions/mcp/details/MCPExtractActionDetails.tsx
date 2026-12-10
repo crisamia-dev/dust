@@ -162,7 +162,26 @@ function MCPExtractActionResults({
   const handleDownload = async () => {
     setIsDownloading(true);
     try {
-      window.open(resultResource.uri, "_blank");
+      const ALLOWED_HOSTS: string[] = []; // ACTION REQUIRED: Add your allowed hosts before merging
+      const isSafeExternalUrl = (url: string, allowedHosts: string[]) => {
+        if (!url) {
+          return false;
+        }
+        try {
+          const parsed = new URL(String(url).replace(/[\t\n\r]/g, ""));
+          if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+            return false;
+          }
+          return allowedHosts.some(
+            (h) => parsed.hostname === h || parsed.hostname.endsWith("." + h)
+          );
+        } catch (e) {
+          return false;
+        }
+      };
+      if (isSafeExternalUrl(resultResource.uri, ALLOWED_HOSTS)) {
+        window.open(resultResource.uri, "_blank");
+      }
     } catch (error) {
       console.error("Download failed:", error);
     } finally {
